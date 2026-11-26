@@ -13,6 +13,9 @@ prefix set in `main.ts`. Their Swagger decorators, and those of the DTOs, are th
 API documentation the `README.md` points at — keep them current when behaviour
 changes.
 
+**Tests:** `npm test` (unit) and `npm run test:e2e`, not `npx jest`. In a
+sandbox, add `--no-watchman`.
+
 **Invariants:**
 
 - `GET /instances` is the deployment manifest the infrastructure reads, and it

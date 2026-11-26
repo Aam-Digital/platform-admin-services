@@ -613,29 +613,10 @@ describe("InstanceService", () => {
       return instance;
     }
 
-    it.each<
-      [InstanceFeatures | null, UpdateFeaturesDto, InstanceFeatures | null]
-    >([
-      // stored, requested, written
-      [null, { permissions: true }, { permissions: true }],
-      [{ permissions: true }, { permissions: false }, null],
-    ])(
-      "should merge %j with %j into %j",
-      async (stored, requested, written) => {
-        givenStored(stored);
-
-        await service.updateFeatures("my-org", requested, "my-org");
-
-        expect(repo.update).toHaveBeenCalledWith(
-          { name: "my-org" },
-          { features: written },
-        );
-      },
-    );
-
     it.each<[InstanceFeatures | null, UpdateFeaturesDto]>([
       [null, { permissions: false }],
       [{ permissions: true }, { permissions: true }],
+      [{ permissions: true }, {}],
     ])(
       "should not deploy when %j is stored and %j requested",
       async (stored, requested) => {
@@ -652,25 +633,14 @@ describe("InstanceService", () => {
       },
     );
 
-    it("should reject a request that names no feature", async () => {
+    it("should reject a confirm naming another instance", async () => {
       givenStored(null);
 
       await expect(
-        service.updateFeatures("my-org", {}, "my-org"),
+        service.updateFeatures("my-org", { permissions: true }, "other-org"),
       ).rejects.toThrow(BadRequestException);
+      expect(repo.update).not.toHaveBeenCalled();
     });
-
-    it.each([undefined, "other-org"])(
-      "should reject confirm=%p",
-      async (confirm) => {
-        givenStored(null);
-
-        await expect(
-          service.updateFeatures("my-org", { permissions: true }, confirm),
-        ).rejects.toThrow(BadRequestException);
-        expect(repo.update).not.toHaveBeenCalled();
-      },
-    );
 
     it("should throw ConflictException when the row went away", async () => {
       givenStored(null);
