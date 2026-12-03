@@ -54,40 +54,7 @@ export class SentryLogger extends ConsoleLogger {
     if (error) {
       Sentry.captureException(error, captureContext);
     } else {
-      const text = String(message);
-      Sentry.withScope((scope) => {
-        scope.addEventProcessor(moveSyntheticStackToThread);
-        // The message is constant (variable parts go to `extra`), so group by
-        // it — not by the call stack, which the SDK would otherwise use.
-        Sentry.captureMessage(text, { ...captureContext, fingerprint: [text] });
-      });
+      Sentry.captureMessage(String(message), captureContext);
     }
   }
-}
-
-/**
- * The SDK attaches the call stack to a message event as a synthetic
- * exception, and Sentry titles such an event by its top in-app frame
- * (`SentryLogger.captureToSentry`) instead of by the message.
- * Attaching the stack to the event's thread instead keeps it visible
- * while the message stays the title.
- */
-function moveSyntheticStackToThread(event: Sentry.Event): Sentry.Event {
-  const [synthetic] = event.exception?.values ?? [];
-  if (!synthetic?.mechanism?.synthetic) {
-    return event;
-  }
-  const messageEvent: Sentry.Event = { ...event };
-  delete messageEvent.exception;
-  if (!synthetic.stacktrace) {
-    return messageEvent;
-  }
-  return {
-    ...messageEvent,
-    threads: {
-      values: [
-        { stacktrace: synthetic.stacktrace, crashed: false, current: true },
-      ],
-    },
-  };
 }

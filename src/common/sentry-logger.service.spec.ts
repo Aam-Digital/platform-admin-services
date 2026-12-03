@@ -3,7 +3,6 @@ import * as Sentry from "@sentry/nestjs";
 import { SentryLogger } from "./sentry-logger.service";
 
 jest.mock("@sentry/nestjs", () => ({
-  ...jest.requireActual("@sentry/nestjs"),
   captureException: jest.fn(),
   captureMessage: jest.fn(),
 }));
@@ -33,11 +32,7 @@ describe("SentryLogger", () => {
 
     expect(captureMessage).toHaveBeenCalledWith(
       "Brevo webhook: rejected request from IP",
-      {
-        level: "warning",
-        extra: { details: { clientIp: "1.2.3.4" } },
-        fingerprint: ["Brevo webhook: rejected request from IP"],
-      },
+      { level: "warning", extra: { details: { clientIp: "1.2.3.4" } } },
     );
     expect(captureException).not.toHaveBeenCalled();
   });
@@ -57,7 +52,6 @@ describe("SentryLogger", () => {
     expect(captureMessage).toHaveBeenCalledWith("something odd", {
       level: "warning",
       extra: { details: [{ a: 1 }, { b: 2 }] },
-      fingerprint: ["something odd"],
     });
   });
 
@@ -66,7 +60,6 @@ describe("SentryLogger", () => {
 
     expect(captureMessage).toHaveBeenCalledWith("plain warning", {
       level: "warning",
-      fingerprint: ["plain warning"],
     });
   });
 
@@ -75,7 +68,6 @@ describe("SentryLogger", () => {
 
     expect(captureMessage).toHaveBeenCalledWith("failed to do the thing", {
       level: "error",
-      fingerprint: ["failed to do the thing"],
     });
   });
 
@@ -122,11 +114,7 @@ describe("SentryLogger", () => {
 
     expect(captureMessage).toHaveBeenCalledWith(
       "Brevo webhook: rejected request from IP",
-      {
-        level: "warning",
-        extra: { details: { clientIp: "1.2.3.4" } },
-        fingerprint: ["Brevo webhook: rejected request from IP"],
-      },
+      { level: "warning", extra: { details: { clientIp: "1.2.3.4" } } },
     );
   });
 
@@ -136,81 +124,5 @@ describe("SentryLogger", () => {
 
     expect(captureMessage).not.toHaveBeenCalled();
     expect(captureException).not.toHaveBeenCalled();
-  });
-
-  // The SDK attaches a stack to messages as a synthetic exception, and Sentry
-  // titles such an event by its top in-app frame — `captureToSentry` here —
-  // instead of by the message. So check the event as it is sent, not just
-  // the arguments to the (mocked) capture functions.
-  describe("the event sent to Sentry", () => {
-    const actualSentry = jest.requireActual<typeof Sentry>("@sentry/nestjs");
-    let sentEvents: Sentry.Event[];
-
-    beforeEach(() => {
-      sentEvents = [];
-      captureMessage.mockImplementation(actualSentry.captureMessage);
-      captureException.mockImplementation(actualSentry.captureException);
-      actualSentry.init({
-        dsn: "https://public@sentry.example.com/1",
-        defaultIntegrations: false,
-        beforeSend: (event) => {
-          sentEvents.push(event);
-          return null;
-        },
-      });
-      Logger.overrideLogger(logger);
-    });
-
-    afterEach(async () => {
-      captureMessage.mockReset();
-      captureException.mockReset();
-      await actualSentry.close();
-    });
-
-    async function logAndCapture(log: () => void): Promise<Sentry.Event> {
-      log();
-      await actualSentry.flush();
-      expect(sentEvents).toHaveLength(1);
-      return sentEvents[0];
-    }
-
-    it("should be titled and grouped by the message, keeping the stack", async () => {
-      const event = await logAndCapture(function logStatusChange() {
-        new Logger("InstanceService").warn("Instance status changed", {
-          name: "my-org",
-        });
-      });
-
-      expect(event.message).toBe("Instance status changed");
-      expect(event.level).toBe("warning");
-      expect(event.exception).toBeUndefined();
-      expect(event.fingerprint).toEqual(["Instance status changed"]);
-      expect(event.extra).toEqual({ details: { name: "my-org" } });
-      const functions = event.threads?.values[0].stacktrace?.frames?.map(
-        (frame) => frame.function,
-      );
-      expect(functions).toContain("logStatusChange");
-    });
-
-    it("should keep a logged Error's own exception and stack", async () => {
-      function failingOperation(): Error {
-        return new Error("boom");
-      }
-      const error = failingOperation();
-
-      const event = await logAndCapture(() =>
-        new Logger("InstanceService").error(error, { instance: "my-org" }),
-      );
-
-      const [exception] = event.exception?.values ?? [];
-      expect(exception.type).toBe("Error");
-      expect(exception.value).toBe("boom");
-      expect(exception.mechanism?.synthetic).toBeFalsy();
-      const functions = exception.stacktrace?.frames?.map(
-        (frame) => frame.function,
-      );
-      expect(functions).toContain("failingOperation");
-      expect(event.fingerprint).toBeUndefined();
-    });
   });
 });
