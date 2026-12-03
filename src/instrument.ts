@@ -14,4 +14,7 @@ Sentry.init({
   integrations: [nodeProfilingIntegration()],
   tracesSampleRate: 1.0,
   profileSessionSampleRate: 1.0,
+  // Attaching stacktraces to warnings messes up issue titles.
+  // See https://github.com/getsentry/sentry/issues/86773
+  attachStacktrace: false,
 });
