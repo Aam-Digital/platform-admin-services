@@ -170,7 +170,7 @@ describe("Instances (e2e)", () => {
         owner: "Aam-Digital",
         repo: "aam-cloud-infrastructure",
         workflow_id: "pulumi-up-instances.yaml",
-        ref: "main",
+        ref: "staging",
         inputs: { stack: "test" },
       });
     });
