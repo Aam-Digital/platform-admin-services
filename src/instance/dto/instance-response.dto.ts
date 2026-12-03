@@ -1,4 +1,4 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiExtraModels, ApiProperty } from "@nestjs/swagger";
 import {
   APP_CONFIG_OVERRIDE_DESCRIPTION,
   INSTANCE_MODES,
@@ -9,12 +9,18 @@ import {
   STORAGE_LIMIT_DESCRIPTION,
   VERSION_COMPONENTS,
   VERSIONS_DESCRIPTION,
-  FEATURES,
   FEATURES_DESCRIPTION,
-  type InstanceFeatures,
   type InstanceVersions,
 } from "../instance.entity";
 
+class InstanceFeatures {
+  @ApiProperty({
+    description: "foo",
+  })
+  permissions?: boolean;
+}
+
+@ApiExtraModels(InstanceFeatures)
 export class InstanceResponseDto {
   @ApiProperty({ example: "my-organization" })
   name: string;
@@ -76,10 +82,6 @@ export class InstanceResponseDto {
 
   @ApiProperty({
     description: `${FEATURES_DESCRIPTION} \`null\` when none is on.`,
-    type: "object",
-    properties: Object.fromEntries(
-      FEATURES.map((feature) => [feature, { type: "boolean", enum: [true] }]),
-    ),
     nullable: true,
     example: { permissions: true },
   })

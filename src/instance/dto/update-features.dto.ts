@@ -6,11 +6,6 @@ import { IsBoolean, ValidateIf } from "class-validator";
 // non-boolean.
 const isPresent = (_: unknown, value: unknown) => value !== undefined;
 
-/**
- * One optional field per `InstanceFeatures` key, each applied only when present, so
- * that one feature can be switched without restating the others. Any other key
- * is rejected by the global `forbidNonWhitelisted`.
- */
 export class UpdateFeaturesDto {
   @ApiPropertyOptional({
     description:

@@ -149,16 +149,10 @@ export const VERSIONS_DESCRIPTION =
   "deployment's default. Which components the deployment applies a version " +
   "to is decided there.";
 
-/**
- * The optional parts of an instance's stack, each off unless switched on. The
- * names match the cluster deployment's, which decides what each deploys.
- */
-export const FEATURES = ["permissions"] as const;
-
-type Feature = (typeof FEATURES)[number];
-
-/** Stored with only the features that are on, each `true`. */
-export type InstanceFeatures = Partial<Record<Feature, true>>;
+class InstanceFeatures {
+  permissions?: boolean;
+  foo?: boolean;
+}
 
 /**
  * API docs shared with all DTOs that expose `features` for consistency.

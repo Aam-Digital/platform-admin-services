@@ -7,11 +7,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { IsNull, Repository } from "typeorm";
-import {
-  Instance,
-  type InstanceFeatures,
-  type InstanceVersions,
-} from "./instance.entity";
+import { Instance, type InstanceVersions } from "./instance.entity";
 import { UpdateVersionsDto } from "./dto/update-versions.dto";
 import { UpdateFeaturesDto } from "./dto/update-features.dto";
 import { InstanceService } from "./instance.service";
@@ -607,13 +603,13 @@ describe("InstanceService", () => {
   });
 
   describe("updateFeatures", () => {
-    function givenStored(features: InstanceFeatures | null): Instance {
+    function givenStored(features: Instance["features"]): Instance {
       const instance = { name: "my-org", features } as Instance;
       repo.findOneBy.mockResolvedValue(instance);
       return instance;
     }
 
-    it.each<[InstanceFeatures | null, UpdateFeaturesDto]>([
+    it.each<[Instance["features"], UpdateFeaturesDto]>([
       [null, { permissions: false }],
       [{ permissions: true }, { permissions: true }],
       [{ permissions: true }, {}],
