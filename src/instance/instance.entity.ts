@@ -151,7 +151,6 @@ export const VERSIONS_DESCRIPTION =
 
 class InstanceFeatures {
   permissions?: boolean;
-  foo?: boolean;
 }
 
 /**

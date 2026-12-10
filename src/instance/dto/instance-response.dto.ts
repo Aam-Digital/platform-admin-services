@@ -1,4 +1,8 @@
-import { ApiExtraModels, ApiProperty } from "@nestjs/swagger";
+import {
+  ApiExtraModels,
+  ApiProperty,
+  ApiPropertyOptional,
+} from "@nestjs/swagger";
 import {
   APP_CONFIG_OVERRIDE_DESCRIPTION,
   INSTANCE_MODES,
@@ -14,9 +18,6 @@ import {
 } from "../instance.entity";
 
 class InstanceFeatures {
-  @ApiProperty({
-    description: "foo",
-  })
   permissions?: boolean;
 }
 
