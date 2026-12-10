@@ -73,6 +73,7 @@ const GITHUB_INFRA_REPO = "aam-cloud-infrastructure";
 export class InstanceService implements OnModuleInit {
   private readonly logger = new Logger(InstanceService.name);
   private readonly infraStack: string;
+  private readonly infraRef: string;
   private readonly maxStorageLimit: string;
   private octokit: Octokit | null = null;
 
@@ -82,6 +83,7 @@ export class InstanceService implements OnModuleInit {
     private readonly configService: ConfigService,
   ) {
     this.infraStack = this.configService.getOrThrow<string>("INFRA_STACK");
+    this.infraRef = this.infraStack === "production" ? "main" : "staging";
     this.maxStorageLimit = this.configService.get<string>(
       "MAX_STORAGE_LIMIT",
       DEFAULT_MAX_STORAGE_LIMIT,
@@ -615,7 +617,7 @@ export class InstanceService implements OnModuleInit {
         owner: GITHUB_ORG_NAME,
         repo: GITHUB_INFRA_REPO,
         workflow_id: "pulumi-up-instances.yaml",
-        ref: "main",
+        ref: this.infraRef,
         inputs: { stack: this.infraStack },
       });
     } catch (e) {
