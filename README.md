@@ -1,3 +1,6 @@
+[![Maintainability](https://qlty.sh/gh/Aam-Digital/projects/platform-admin-services/maintainability.svg)](https://qlty.sh/gh/Aam-Digital/projects/platform-admin-services)
+[![Code Coverage](https://qlty.sh/gh/Aam-Digital/projects/platform-admin-services/coverage.svg)](https://qlty.sh/gh/Aam-Digital/projects/platform-admin-services)
+
 # Aam Digital Admin API
 
 NestJS API for managing Aam Digital SaaS instances.
