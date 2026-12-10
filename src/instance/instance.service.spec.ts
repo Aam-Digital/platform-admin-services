@@ -9,6 +9,7 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { IsNull, Repository } from "typeorm";
 import { Instance, type InstanceVersions } from "./instance.entity";
 import { UpdateVersionsDto } from "./dto/update-versions.dto";
+import { UpdateFeaturesDto } from "./dto/update-features.dto";
 import { InstanceService } from "./instance.service";
 
 describe("InstanceService", () => {
@@ -597,6 +598,52 @@ describe("InstanceService", () => {
 
       await expect(
         service.updateVersions("my-org", { "ndb-core": "stable" }, "my-org"),
+      ).rejects.toThrow(ConflictException);
+    });
+  });
+
+  describe("updateFeatures", () => {
+    function givenStored(features: Instance["features"]): Instance {
+      const instance = { name: "my-org", features } as Instance;
+      repo.findOneBy.mockResolvedValue(instance);
+      return instance;
+    }
+
+    it.each<[Instance["features"], UpdateFeaturesDto]>([
+      [null, { permissions: false }],
+      [{ permissions: true }, { permissions: true }],
+      [{ permissions: true }, {}],
+    ])(
+      "should not deploy when %j is stored and %j requested",
+      async (stored, requested) => {
+        const instance = givenStored(stored);
+
+        const result = await service.updateFeatures(
+          "my-org",
+          requested,
+          "my-org",
+        );
+
+        expect(result).toBe(instance);
+        expect(repo.update).not.toHaveBeenCalled();
+      },
+    );
+
+    it("should reject a confirm naming another instance", async () => {
+      givenStored(null);
+
+      await expect(
+        service.updateFeatures("my-org", { permissions: true }, "other-org"),
+      ).rejects.toThrow(BadRequestException);
+      expect(repo.update).not.toHaveBeenCalled();
+    });
+
+    it("should throw ConflictException when the row went away", async () => {
+      givenStored(null);
+      repo.update.mockResolvedValue({ affected: 0 } as never);
+
+      await expect(
+        service.updateFeatures("my-org", { permissions: true }, "my-org"),
       ).rejects.toThrow(ConflictException);
     });
   });

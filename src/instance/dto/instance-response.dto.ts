@@ -1,4 +1,4 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiExtraModels, ApiProperty } from "@nestjs/swagger";
 import {
   APP_CONFIG_OVERRIDE_DESCRIPTION,
   INSTANCE_MODES,
@@ -9,9 +9,15 @@ import {
   STORAGE_LIMIT_DESCRIPTION,
   VERSION_COMPONENTS,
   VERSIONS_DESCRIPTION,
+  FEATURES_DESCRIPTION,
   type InstanceVersions,
 } from "../instance.entity";
 
+class InstanceFeatures {
+  permissions?: boolean;
+}
+
+@ApiExtraModels(InstanceFeatures)
 export class InstanceResponseDto {
   @ApiProperty({ example: "my-organization" })
   name: string;
@@ -70,4 +76,11 @@ export class InstanceResponseDto {
     example: { "ndb-core": "stable" },
   })
   versions: InstanceVersions | null;
+
+  @ApiProperty({
+    description: `${FEATURES_DESCRIPTION} \`null\` when none is on.`,
+    nullable: true,
+    example: { permissions: true },
+  })
+  features: InstanceFeatures | null;
 }
