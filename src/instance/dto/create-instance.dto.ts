@@ -1,18 +1,23 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { Type } from "class-transformer";
 import {
   IsArray,
   IsEmail,
   IsIn,
+  IsObject,
   IsOptional,
   IsString,
   Matches,
   ValidateIf,
+  ValidateNested,
 } from "class-validator";
 import {
+  FEATURES_DESCRIPTION,
   INSTANCE_MODES,
   InstanceMode,
   MODE_DESCRIPTION,
 } from "../instance.entity";
+import { UpdateFeaturesDto } from "./update-features.dto";
 
 /**
  * Pattern for valid instance names (subdomains).
@@ -86,4 +91,14 @@ export class CreateInstanceDto {
   @ValidateIf((_, value) => value !== undefined)
   @IsIn(INSTANCE_MODES)
   mode?: InstanceMode;
+
+  @ApiPropertyOptional({
+    description: `${FEATURES_DESCRIPTION} Each one defaults to off.`,
+    type: UpdateFeaturesDto,
+  })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsObject()
+  @ValidateNested()
+  @Type(() => UpdateFeaturesDto)
+  features?: UpdateFeaturesDto;
 }
