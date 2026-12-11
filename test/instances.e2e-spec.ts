@@ -1102,6 +1102,36 @@ describe("Instances (e2e)", () => {
       expect(await manifestFeatures("features-default-org")).toBeNull();
     });
 
+    it("should create an instance with features", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/instances")
+        .send({
+          name: "features-create-org",
+          ownerEmail: "a@example.com",
+          features: { permissions: true },
+        })
+        .expect(201);
+
+      expect(await manifestFeatures("features-create-org")).toEqual({
+        permissions: true,
+      });
+    });
+
+    it.each([
+      { label: "unknown", features: { sqs: true } },
+      { label: "non-boolean", features: { permissions: "yes" } },
+      { label: "null", features: null },
+    ])("should reject $label features on creation", async ({ features }) => {
+      await request(app.getHttpServer())
+        .post("/api/v1/instances")
+        .send({
+          name: "features-bad-org",
+          ownerEmail: "a@example.com",
+          features,
+        })
+        .expect(400);
+    });
+
     it("should switch features on and off", async () => {
       await createInstance("features-org");
       const url =

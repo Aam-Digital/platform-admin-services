@@ -175,6 +175,7 @@ export class InstanceService implements OnModuleInit {
       locale: dto.locale ?? "en-US",
       alternativeHostnames,
       mode: dto.mode ?? "standard",
+      features: toFeatures({ ...dto.features }),
       // Deliberately not settable when creating: this route also accepts a
       // user token and the Brevo webhook, and an override reaches the app
       // unvalidated. It is set through the admin-only route below.
@@ -450,8 +451,7 @@ export class InstanceService implements OnModuleInit {
     const instance = await this.findOneOrFail(name);
     this.assertNameConfirmed(name, confirm);
 
-    const features = dropFalseValues({ ...instance.features, ...dto });
-    const updatedFeatures = Object.keys(features).length ? features : null;
+    const updatedFeatures = toFeatures({ ...instance.features, ...dto });
 
     if (util.isDeepStrictEqual(instance.features, updatedFeatures)) {
       return instance;
@@ -697,19 +697,11 @@ export class InstanceService implements OnModuleInit {
 }
 
 /**
- * Takes an object with boolean values and returns a new object with false
- * values dropped.
+ * Keeps the features switched on, or `null` when there are none.
  */
-function dropFalseValues(
-  object: Record<string, boolean>,
-): Record<string, true> {
-  return Object.fromEntries(
-    Object.entries(object).flatMap(([key, value]) => {
-      if (value === true) {
-        return [[key, value]] as const;
-      } else {
-        return [];
-      }
-    }),
-  );
+function toFeatures(
+  object: Record<string, boolean | undefined>,
+): Record<string, true> | null {
+  const on = Object.entries(object).filter(([, value]) => value === true);
+  return on.length ? (Object.fromEntries(on) as Record<string, true>) : null;
 }
