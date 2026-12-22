@@ -6,6 +6,7 @@ export { UpdateAppConfigDto } from "./update-app-config.dto";
 export { UpdateStorageDto } from "./update-storage.dto";
 export { UpdateVersionsDto } from "./update-versions.dto";
 export { UpdateFeaturesDto } from "./update-features.dto";
+export { UpdateBrandingDto } from "./update-branding.dto";
 export {
   ListInstancesQueryDto,
   INSTANCE_STATUS_FILTERS,

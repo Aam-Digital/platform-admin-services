@@ -14,6 +14,7 @@ import { AddInstanceAppConfig1787270400000 } from "./migrations/1787270400000-Ad
 import { AddInstanceStorageLimit1789689600000 } from "./migrations/1789689600000-AddInstanceStorageLimit";
 import { AddInstanceVersions1790294400000 } from "./migrations/1790294400000-AddInstanceVersions";
 import { AddInstanceFeatures1791504000000 } from "./migrations/1791504000000-AddInstanceFeatures";
+import { AddInstanceBranding1791590400000 } from "./migrations/1791590400000-AddInstanceBranding";
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { AddInstanceFeatures1791504000000 } from "./migrations/1791504000000-Add
           AddInstanceStorageLimit1789689600000,
           AddInstanceVersions1790294400000,
           AddInstanceFeatures1791504000000,
+          AddInstanceBranding1791590400000,
         ],
         migrationsRun: config.get<string>("NODE_ENV") === "production",
         synchronize: config.get<string>("NODE_ENV") !== "production",
